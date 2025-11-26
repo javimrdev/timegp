@@ -1,0 +1,173 @@
+---
+import races from "../data/motogp.json";
+
+const flagByGp: Record<string, string> = {
+    Tailandia: "🇹🇭",
+    Brasil: "🇧🇷",
+    USA: "🇺🇸",
+    Catar: "🇶🇦",
+    España: "🇪🇸",
+    Francia: "🇫🇷",
+    Cataluña: "🇪🇸",
+    Italia: "🇮🇹",
+    Hungría: "🇭🇺",
+    Chequia: "🇨🇿",
+    "Países Bajos": "🇳🇱",
+    Alemania: "🇩🇪",
+    "Gran Bretaña": "🇬🇧",
+    Aragón: "🇪🇸",
+    "San Marino": "🇸🇲",
+    Austria: "🇦🇹",
+    Japón: "🇯🇵",
+    Indonesia: "🇮🇩",
+    Australia: "🇦🇺",
+    Malasia: "🇲🇾",
+    Portugal: "🇵🇹",
+    Valencia: "🇪🇸",
+};
+
+const getFlag = (gpName: string) => flagByGp[gpName] || "🏁";
+
+const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "short",
+    });
+};
+---
+
+<div class="race-list-container">
+    <h2>Calendario 2026</h2>
+    <div class="table-responsive">
+        <table class="race-table">
+            <thead>
+                <tr>
+                    <th>Ronda</th>
+                    <th>Gran Premio</th>
+                    <th>Circuito</th>
+                    <th>Fechas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {
+                    races.map((race) => (
+                        <tr>
+                            <td class="round">{race.round}</td>
+                            <td class="gp">
+                                <span class="flag">{getFlag(race.gp)}</span>
+                                <span class="name">{race.gp}</span>
+                            </td>
+                            <td class="location">{race.location}</td>
+                            <td class="dates">
+                                {formatDate(race.dates.from)} -{" "}
+                                {formatDate(race.dates.to)}
+                            </td>
+                        </tr>
+                    ))
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .race-list-container {
+        margin-top: 3rem;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+        background: linear-gradient(45deg, #fff, #ccc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .race-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+    th {
+        text-align: left;
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.6);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr:hover td {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .round {
+        font-weight: bold;
+        color: #4ecdc4;
+        width: 60px;
+        text-align: center;
+    }
+
+    .gp {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+    }
+
+    .flag {
+        font-size: 1.2rem;
+    }
+
+    .location {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .dates {
+        color: rgba(255, 255, 255, 0.6);
+        font-family: monospace;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+        .race-list-container {
+            padding: 1rem;
+        }
+
+        td,
+        th {
+            padding: 0.75rem 0.5rem;
+        }
+
+        .location {
+            display: none;
+        }
+
+        th:nth-child(3) {
+            display: none;
+        }
+    }
+</style>
