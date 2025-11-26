@@ -1,41 +1,5 @@
 ---
 import RaceList from "../components/RaceList.astro";
-import races from "../data/motogp.json";
-
-const flagByGp: Record<string, string> = {
-  Tailandia: "🇹🇭",
-  Brasil: "🇧🇷",
-  USA: "🇺🇸",
-  Catar: "🇶🇦",
-  España: "🇪🇸",
-  Francia: "🇫🇷",
-  Cataluña: "🇪🇸",
-  Italia: "🇮🇹",
-  Hungría: "🇭🇺",
-  Chequia: "🇨🇿",
-  "Países Bajos": "🇳🇱",
-  Alemania: "🇩🇪",
-  "Gran Bretaña": "🇬🇧",
-  Aragón: "🇪🇸",
-  "San Marino": "🇸🇲",
-  Austria: "🇦🇹",
-  Japón: "🇯🇵",
-  Indonesia: "🇮🇩",
-  Australia: "🇦🇺",
-  Malasia: "🇲🇾",
-  Portugal: "🇵🇹",
-  Valencia: "🇪🇸",
-};
-
-// Obtener el próximo GP
-const now = new Date();
-const nextGp =
-  races.find((race) => {
-    const raceDate = new Date(race.dates.from);
-    return raceDate >= now;
-  }) || races[0];
-
-const getFlag = (gpName: string) => flagByGp[gpName] || "🏁";
 ---
 
 <html lang="es">
@@ -78,47 +42,6 @@ const getFlag = (gpName: string) => flagByGp[gpName] || "🏁";
         font-size: 2.5rem;
         margin: 0;
       }
-
-      .next-gp-info {
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 2rem;
-      }
-
-      @media (max-width: 1024px) {
-        .next-gp-info {
-          flex-direction: column;
-          align-items: stretch;
-        }
-      }
-
-      .gp-name {
-        font-size: 1.8rem;
-        margin: 0 0 1rem 0;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-      }
-
-      .gp-location {
-        font-size: 1.2rem;
-        opacity: 0.8;
-        margin: 0 0 1.5rem 0;
-      }
-
-      .gp-dates {
-        font-size: 1.1rem;
-        opacity: 0.9;
-        margin: 0;
-      }
     </style>
   </head>
   <body>
@@ -127,37 +50,12 @@ const getFlag = (gpName: string) => flagByGp[gpName] || "🏁";
         <h1>Próximo Gran Premio de MotoGP</h1>
       </div>
 
-      <div class="next-gp-info">
-        <div class="gp-details" style="flex: 1">
-          <h2 class="gp-name">
-            {getFlag(nextGp.gp)}
-            {nextGp.gp}
-          </h2>
-          <p class="gp-location">{nextGp.location}</p>
-          <p class="gp-dates">
-            {
-              new Intl.DateTimeFormat(undefined, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              }).format(new Date(nextGp.dates.from))
-            } -
-            {
-              new Intl.DateTimeFormat(undefined, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              }).format(new Date(nextGp.dates.to))
-            }
-          </p>
-        </div>
-        <counter-wc></counter-wc>
-      </div>
+      <next-gp-card></next-gp-card>
 
       <RaceList />
     </main>
     <script>
-      import "../components/CounterWC.js";
+      import "../web-components/NextGpCard.ts";
     </script>
   </body>
 </html>
