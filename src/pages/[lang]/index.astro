@@ -1,0 +1,208 @@
+---
+import RaceList from "../../components/RaceList.astro";
+import { ui, useTranslations } from "../../i18n/ui";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "es" } }, { params: { lang: "en" } }];
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang as keyof typeof ui);
+
+// Simple checks to ensure valid lang, though routing handles it mostly
+if (lang !== "es" && lang !== "en") {
+  return Astro.redirect("/es");
+}
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t("site.title")}</title>
+    <style>
+      body {
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        color: #e6e6e6;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        margin: 0;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      h1 {
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-size: 2.5rem;
+        margin: 0;
+      }
+
+      .lang-switcher {
+        display: flex;
+        gap: 1rem;
+      }
+
+      .lang-link {
+        color: #fff;
+        text-decoration: none;
+        opacity: 0.7;
+        padding: 0.5rem 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        transition: all 0.2s;
+      }
+
+      .lang-link:hover,
+      .lang-link.active {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.1);
+        border-color: #4ecdc4;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="header">
+        <h1>{t("site.title")}</h1>
+        <div class="lang-switcher">
+          <a href="/es" class={`lang-link ${lang === "es" ? "active" : ""}`}
+            >ES</a
+          >
+          <a href="/en" class={`lang-link ${lang === "en" ? "active" : ""}`}
+            >EN</a
+          >
+        </div>
+      </div>
+
+      <next-gp-card lang={lang}>
+        <div class="next-gp-info skeleton">
+          <div class="gp-details">
+            <div class="skeleton-text title"></div>
+            <div class="skeleton-text subtitle"></div>
+            <div class="skeleton-text date"></div>
+          </div>
+          <div class="counter-container">
+            <div class="counter-item"><div class="skeleton-box"></div></div>
+            <div class="counter-item"><div class="skeleton-box"></div></div>
+            <div class="counter-item"><div class="skeleton-box"></div></div>
+            <div class="counter-item"><div class="skeleton-box"></div></div>
+          </div>
+        </div>
+      </next-gp-card>
+
+      <RaceList lang={lang} />
+    </main>
+    <script>
+      import "../../web-components/NextGpCard.ts";
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* Skeleton Styles - Replicating NextGpCard layout */
+  next-gp-card {
+    display: block;
+    min-height: 200px; /* Prevent reflow */
+  }
+
+  /* Only show skeleton if shadow root is not attached (or before upgrade if we could detect it, 
+     but actually light DOM is hidden automatically by shadow DOM behavior once attached) 
+     Wait, standard Shadow DOM behavior hides light DOM. 
+     So we just style the light DOM children. 
+  */
+
+  .next-gp-info.skeleton {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .skeleton-text {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+
+  .skeleton-text.title {
+    height: 2rem;
+    width: 250px;
+    margin-bottom: 1rem;
+  }
+
+  .skeleton-text.subtitle {
+    height: 1.2rem;
+    width: 150px;
+    margin-bottom: 1.5rem;
+  }
+
+  .skeleton-text.date {
+    height: 1.1rem;
+    width: 200px;
+  }
+
+  .skeleton-box {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+
+  .gp-details {
+    flex: 1;
+  }
+
+  .counter-container {
+    display: flex;
+    gap: 1rem;
+  }
+
+  @keyframes pulse {
+    0% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0.4;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .next-gp-info.skeleton {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

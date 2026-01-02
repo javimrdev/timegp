@@ -1,5 +1,6 @@
 import races from "../data/motogp.json";
 import { getTemplate } from "./NextGpCard.template";
+import { ui } from "../i18n/ui";
 
 interface RaceDate {
     from: string;
@@ -49,6 +50,11 @@ const flagByGp: FlagMap = {
 
 class NextGpCard extends HTMLElement {
     private interval: number | null;
+    private langAttr: 'es' | 'en' = 'es';
+
+    static get observedAttributes() {
+        return ['lang'];
+    }
 
     constructor() {
         super();
@@ -57,8 +63,16 @@ class NextGpCard extends HTMLElement {
     }
 
     connectedCallback(): void {
+        this.langAttr = (this.getAttribute('lang') as 'es' | 'en') || 'es';
         this.render();
         this.startCountdown();
+    }
+    
+    attributeChangedCallback(name: string, oldValue: string, newValue: string) {
+        if (name === 'lang' && oldValue !== newValue) {
+            this.langAttr = (newValue as 'es' | 'en') || 'es';
+            this.render();
+        }
     }
 
     disconnectedCallback(): void {
@@ -130,6 +144,9 @@ class NextGpCard extends HTMLElement {
     }
 
     startCountdown(): void {
+        // Clear existing interval if any
+        if (this.interval) clearInterval(this.interval);
+        
         const nextGp = this.getNextGp();
         const targetDate = this.getTargetDate(nextGp);
 
@@ -142,11 +159,26 @@ class NextGpCard extends HTMLElement {
     }
 
     formatDate(dateString: string): string {
-        return new Intl.DateTimeFormat(undefined, {
+        return new Intl.DateTimeFormat(this.langAttr === 'es' ? 'es-ES' : 'en-US', {
             year: "numeric",
             month: "long",
             day: "numeric",
         }).format(new Date(dateString));
+    }
+    
+    getTranslations() {
+        const locale = this.langAttr === 'es' || this.langAttr === 'en' ? this.langAttr : 'es';
+        const t = ui[locale];
+        return {
+            days: t['card.days'],
+            hours: t['card.hours'],
+            minutes: t['card.minutes'],
+            seconds: t['card.seconds'],
+            daysShort: t['card.days.short'],
+            hoursShort: t['card.hours.short'],
+            minutesShort: t['card.minutes.short'],
+            secondsShort: t['card.seconds.short'],
+        };
     }
 
     render(): void {
@@ -154,6 +186,7 @@ class NextGpCard extends HTMLElement {
         const flag = this.getFlag(nextGp.gp);
         const dateFrom = this.formatDate(nextGp.dates.from);
         const dateTo = this.formatDate(nextGp.dates.to);
+        const translations = this.getTranslations();
 
         if (!this.shadowRoot) return;
 
@@ -163,7 +196,12 @@ class NextGpCard extends HTMLElement {
             location: nextGp.location,
             dateFrom,
             dateTo,
+            translations
         });
+        
+        // Need to update display immediately after render because innerHTML rewrite clears content
+        const targetDate = this.getTargetDate(nextGp);
+        this.updateDisplay(this.getTimeLeft(targetDate));
     }
 }
 

@@ -5,5 +5,12 @@ import react from '@astrojs/react';
 // Configuración mínima de Astro
 export default defineConfig({
   output: 'server',
-  integrations: [react()]
+  integrations: [react()],
+  i18n: {
+    defaultLocale: "es",
+    locales: ["es", "en"],
+    routing: {
+      prefixDefaultLocale: true
+    }
+  }
 });

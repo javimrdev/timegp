@@ -88,12 +88,25 @@ export const styles = `
   }
 `;
 
+
+interface Translations {
+    days: string;
+    hours: string;
+    minutes: string;
+    seconds: string;
+    daysShort: string;
+    hoursShort: string;
+    minutesShort: string;
+    secondsShort: string;
+}
+
 interface TemplateData {
     flag: string;
     gpName: string;
     location: string;
     dateFrom: string;
     dateTo: string;
+    translations: Translations;
 }
 
 export const getTemplate = (data: TemplateData): string => `
@@ -111,17 +124,18 @@ export const getTemplate = (data: TemplateData): string => `
     
     <div class="counter-container">
       <p class="counter-item">
-        <strong id="days">0</strong> <span class="label-full">días</span><span class="label-short">D</span>
+        <strong id="days">0</strong> <span class="label-full">${data.translations.days}</span><span class="label-short">${data.translations.daysShort}</span>
       </p>
       <p class="counter-item">
-        <strong id="hours">0</strong> <span class="label-full">horas</span><span class="label-short">H</span>
+        <strong id="hours">0</strong> <span class="label-full">${data.translations.hours}</span><span class="label-short">${data.translations.hoursShort}</span>
       </p>
       <p class="counter-item">
-        <strong id="minutes">0</strong> <span class="label-full">minutos</span><span class="label-short">M</span>
+        <strong id="minutes">0</strong> <span class="label-full">${data.translations.minutes}</span><span class="label-short">${data.translations.minutesShort}</span>
       </p>
       <p class="counter-item">
-        <strong id="seconds">0</strong> <span class="label-full">segundos</span><span class="label-short">S</span>
+        <strong id="seconds">0</strong> <span class="label-full">${data.translations.seconds}</span><span class="label-short">${data.translations.secondsShort}</span>
       </p>
     </div>
   </div>
 `;
+
